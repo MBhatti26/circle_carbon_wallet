@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useCrossChainTransfer } from "@/hooks/use-cross-chain-transfer";
 // Bridge Kit Integration
 import { bridgeUSDC, connectPhantom } from "@/lib/bridgeKitClient";
@@ -27,6 +28,7 @@ import { TransferLog } from "@/components/transfer-log";
 import { Timer } from "@/components/timer";
 import { TransferTypeSelector } from "@/components/transfer-type";
 import { WalletConnection } from "@/components/wallet-connection";
+import { CarbonCreditsBalance } from "@/components/carbon-credits-balance";
 
 export const TransferForm = () => {
   const [transferType, setTransferType] = useState<"fast" | "standard">("fast");
@@ -58,6 +60,42 @@ export const TransferForm = () => {
   // Bridge Kit Integration States
   const [useBridgeKit, setUseBridgeKit] = useState(true); // Always enabled for Solana → Arc
   const [carbonEmissions, setCarbonEmissions] = useState<number | null>(null);
+  
+  // Carbon Credit Purchase States
+  const searchParams = useSearchParams();
+  const [carbonProject, setCarbonProject] = useState<{
+    id: string;
+    name: string;
+    quantity: number;
+    cost: number;
+  } | null>(null);
+  
+  // Check for carbon project purchase parameters
+  useEffect(() => {
+    const projectId = searchParams.get('project');
+    const quantity = searchParams.get('quantity');
+    const cost = searchParams.get('cost');
+    
+    if (projectId && quantity && cost) {
+      // Fetch project name (you might want to make an API call here)
+      const projectNames: { [key: string]: string } = {
+        'amazon-rainforest': 'Amazon Rainforest Conservation',
+        'solar-farm-india': 'Solar Farm Initiative',
+        'mangrove-restoration': 'Mangrove Restoration',
+        'wind-energy-portugal': 'Wind Energy Park'
+      };
+      
+      setCarbonProject({
+        id: projectId,
+        name: projectNames[projectId] || 'Carbon Offset Project',
+        quantity: parseInt(quantity),
+        cost: parseFloat(cost)
+      });
+      
+      // Set the amount to the project cost
+      setAmount(cost);
+    }
+  }, [searchParams]);
 
   // Wallet connection handlers
   const handleWalletConnected = (walletType: 'phantom' | 'metamask', address: string) => {
@@ -141,6 +179,34 @@ export const TransferForm = () => {
     setElapsedSeconds(0);
     try {
       await executeTransfer(sourceChain, destinationChain, amount, transferType);
+      
+      // If this was a carbon credit purchase, add credits to user's account
+      if (carbonProject && (phantomAddress || metamaskAddress)) {
+        const walletAddress = phantomAddress || metamaskAddress;
+        console.log(`🌱 Adding carbon credits: ${carbonProject.quantity} credits from ${carbonProject.name}`);
+        
+        const creditToAdd = {
+          projectId: carbonProject.id,
+          projectName: carbonProject.name,
+          quantity: carbonProject.quantity,
+          purchaseDate: new Date().toISOString(),
+          pricePerCredit: carbonProject.cost / carbonProject.quantity,
+          txHash: "completed-transfer"
+        };
+        
+        // Store in localStorage
+        const storageKey = `carbon-credits-${walletAddress}`;
+        const existingCredits = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        existingCredits.push(creditToAdd);
+        localStorage.setItem(storageKey, JSON.stringify(existingCredits));
+        
+        // Trigger update event
+        window.dispatchEvent(new CustomEvent('carbon-credits-updated', {
+          detail: { walletAddress, newCredit: creditToAdd }
+        }));
+        
+        console.log(`✅ Added ${carbonProject.quantity} carbon credits to ${walletAddress}`);
+      }
     } catch (error) {
       console.error("Transfer failed:", error);
     } finally {
@@ -383,6 +449,48 @@ export const TransferForm = () => {
             <span className="font-semibold">❌ Error: </span>{error}
           </div>
         )}
+        {/* Demo Notice */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-lg">🎭</span>
+            <span className="font-semibold text-blue-800">Demo Mode Active</span>
+          </div>
+          <div className="text-sm text-blue-700 space-y-1">
+            <p><strong>Current:</strong> Using mock USDC for safe testing (burn works, attestation/mint simulated)</p>
+            <p><strong>Production:</strong> Switch to real test USDC from Circle's faucet for full CCTP flow</p>
+            <p><strong>Architecture:</strong> Full Circle CCTP integration with 15+ chain support ✅</p>
+          </div>
+        </div>
+
+        {/* Carbon Project Info */}
+        {carbonProject && (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-lg">🌱</span>
+              <span className="font-semibold text-green-800">Carbon Credit Purchase</span>
+            </div>
+            <div className="space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-600">Project:</span>
+                <span className="font-medium">{carbonProject.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Credits:</span>
+                <span className="font-medium">{carbonProject.quantity} CO₂ Credits</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Total Cost:</span>
+                <span className="font-medium">${carbonProject.cost} USDC</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Carbon Credits Balance */}
+        <div className="mb-6">
+          <CarbonCreditsBalance walletAddress={phantomAddress || metamaskAddress || undefined} />
+        </div>
+
         <div className="flex gap-3 pt-4">
           <Button
             onClick={handleStartTransfer}
