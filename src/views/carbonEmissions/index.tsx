@@ -21,6 +21,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { FC, useState } from 'react'
 import { TransferView } from "../transfer";
+import { fetchGpuCost } from "@/lib/apiClient";
 import TripForm from "./TripForm"
 import ResultsContainer from "./ResultsContainer";
 
@@ -30,7 +31,7 @@ export const Home: FC = () => {
   const [error, setError] = useState<Record<string, string> | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleCalculate = async () => {
+  const handleCalculate = async (calculationData) => {
     setLoading(true);
     setError(null);
     setData(null);
@@ -38,10 +39,10 @@ export const Home: FC = () => {
 
     try {
       // Call the externalized API function
-      // const result = await fetchGpuCost(calculationData);
+      const result = await fetchGpuCost(calculationData);
       setSubmitted(true); // Set submitted to true on success
-      // setData(result.data); // Store the successful response
-      setData({});
+      setData(result.data); // Store the successful response
+      // setData({});
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
       setError({ general: errorMessage });
