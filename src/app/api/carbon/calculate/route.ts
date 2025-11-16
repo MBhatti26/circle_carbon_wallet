@@ -1,42 +1,46 @@
-/**
- * Mock API endpoint for carbon emissions calculation
- * Route: POST /api/carbon/calculate
- */
+// /src/app/api/carbon/calculate/route.ts
+
+import CarbonCalculator from "@/services/carbonCalculator";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { tripDistance, vehicleType, gpuType, region } = body;
+    const { gpuType, hours, region = "US" } = body;
 
-    // Mock calculation logic
-    let emissionsFactor = 0.21; // kg CO2 per km (default: car)
+    // Validate incoming parameters
+    if (!gpuType || !hours) {
+      return Response.json(
+        { success: false, error: "gpuType and hours are required" },
+        { status: 400 }
+      );
+    }
 
-    if (vehicleType === "car") emissionsFactor = 0.21;
-    else if (vehicleType === "truck") emissionsFactor = 0.45;
-    else if (vehicleType === "bus") emissionsFactor = 0.05;
-    else if (vehicleType === "motorcycle") emissionsFactor = 0.11;
-    else if (vehicleType === "electric") emissionsFactor = 0.05;
+    // Run your real calculator logic
+    const calc = CarbonCalculator.calculateEmissions(gpuType, hours, region);
 
-    const totalEmissions = (tripDistance || 0) * emissionsFactor;
-    const costToOffset =
-      totalEmissions * 15.5; // Using average carbon credit price of $15.50
+    // Offset cost estimate
+    const offset = CarbonCalculator.estimateOffsetCost(calc.creditsNeeded, 15.5);
 
     return Response.json({
       success: true,
       data: {
-        totalEmissions: parseFloat(totalEmissions.toFixed(2)),
-        emissionsUnit: "kg CO2e",
-        costToOffset: parseFloat(costToOffset.toFixed(2)),
+        co2Tons: calc.co2Tons,                        // tons CO2
+        emissionsUnit: "tons CO2e",
+        creditsNeeded: offset.creditsNeeded,          // tons = credits
+        energyKwh: calc.energyKwh,                    // GPU energy usage
         currency: "USD",
-        vehicleType: vehicleType || "car",
-        tripDistance: tripDistance || 0,
-        calculationMethod: "Standard IPCC methodology",
+        gpuType: calc.gpuType,
+        gpuName: calc.gpuName,
+        hours: calc.hours,
+        region: calc.region,
+        calculationMethod: "Carbon intensity × GPU power × operating hours",
         timestamp: new Date().toISOString(),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
+    console.error("Carbon calculation error:", error);
     return Response.json(
-      { success: false, error: "Failed to calculate emissions" },
+      { success: false, error: error.message || "Failed to calculate emissions" },
       { status: 500 }
     );
   }

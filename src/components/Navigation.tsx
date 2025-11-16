@@ -11,8 +11,8 @@ export function Navigation() {
 
   const navItems = [
     { label: "Home", path: "/" },
-    { label: "Transfer", path: "/transfer" },
     { label: "Marketplace", path: "/marketplace" },
+    { label: "Transfer", path: "/transfer" },
   ];
 
   return (

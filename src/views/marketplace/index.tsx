@@ -81,18 +81,18 @@ export const MarketPlaceView: FC = ({}) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
           <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
             <div className="text-3xl mb-3 font-bold text-blue-600">1</div>
-            <h3 className="font-bold text-gray-800 mb-2">Make a Transfer</h3>
-            <p className="text-sm text-gray-600">Cross-chain USDC transfers calculate their carbon footprint automatically.</p>
-          </div>
-          <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
-            <div className="text-3xl mb-3 font-bold text-blue-600">2</div>
             <h3 className="font-bold text-gray-800 mb-2">Calculate Impact</h3>
             <p className="text-sm text-gray-600">We estimate CO2 emissions based on gas usage and blockchain activity.</p>
           </div>
           <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
-            <div className="text-3xl mb-3 font-bold text-blue-600">3</div>
+            <div className="text-3xl mb-3 font-bold text-blue-600">2</div>
             <h3 className="font-bold text-gray-800 mb-2">Offset Credits</h3>
             <p className="text-sm text-gray-600">Purchase verified carbon credits to neutralize your transfer's impact.</p>
+          </div>
+          <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
+            <div className="text-3xl mb-3 font-bold text-blue-600">3</div>
+            <h3 className="font-bold text-gray-800 mb-2">Make a Transfer</h3>
+            <p className="text-sm text-gray-600">Cross-chain USDC transfers calculate their carbon footprint automatically.</p>
           </div>
         </div>
 
