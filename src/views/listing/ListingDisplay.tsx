@@ -159,14 +159,18 @@ export const ListingDisplay = ({ listing }: { listing: Record<string, unknown> }
         </div>
         
         {/* Purchase Button */}
-        <div className="mt-6">
-          <button 
-            onClick={handlePurchase}
-            disabled={quantity > Number(listing.quantityAvailable || 0)}
-            className="w-full h-12 px-6 bg-[#00A884] hover:bg-[#00A884]/90 text-white font-semibold rounded-xl transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
-          >
-            {quantity > Number(listing.quantityAvailable || 0) ? 'Not Enough Available' : 'Confirm Purchase 👛'}
-          </button>
+        <div className="mt-6 space-y-3">
+          <Link href={`/transfer?project=${listing.id}&quantity=${quantity}&cost=${totalCost.toFixed(2)}`}>
+            <button 
+              disabled={quantity > Number(listing.quantityAvailable || 0)}
+              className="w-full h-12 px-6 bg-[#00A884] hover:bg-[#00A884]/90 text-white font-semibold rounded-xl transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            >
+              {quantity > Number(listing.quantityAvailable || 0) ? 'Not Enough Available' : 'Purchase with CCTP Transfer 🌉'}
+            </button>
+          </Link>
+          <p className="text-xs text-gray-500 text-center">
+            Complete purchase using Circle's Cross-Chain Transfer Protocol
+          </p>
         </div>
       </div>
     );

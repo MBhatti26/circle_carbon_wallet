@@ -313,19 +313,12 @@ export function useCrossChainTransfer(wallets?: WalletConnections) {
   };
 
   const getBalance = async (chainId: SupportedChainId) => {
-    // For Arc Testnet, always use the specific address that has USDC
-    if (chainId === SupportedChainId.ARC_TESTNET) {
-      const arcWalletWithUSDC = '0x3e87719908519654d54059c77e87a71d0684b36d';
-      console.log(`🎯 DEBUG: Using hardcoded Arc Testnet address with USDC: ${arcWalletWithUSDC}`);
-      return getConnectedEVMBalance(chainId, arcWalletWithUSDC);
-    }
-    
     // For Solana, use connected Phantom address if available
     if (isSolanaChain(chainId) && wallets?.phantomAddress) {
       return getConnectedSolanaBalance(chainId, wallets.phantomAddress);
     }
     
-    // For other EVM chains, use connected MetaMask address if available
+    // For EVM chains (including Arc Testnet), use connected MetaMask address if available
     if (!isSolanaChain(chainId) && wallets?.metamaskAddress) {
       return getConnectedEVMBalance(chainId, wallets.metamaskAddress);
     }
@@ -743,6 +736,48 @@ export function useCrossChainTransfer(wallets?: WalletConnections) {
       
       addLog(`✅ Mock CCTP burn completed: ${signature}`);
       addLog("⚠️  Note: This is a demo transaction. Real CCTP integration would call depositForBurn.");
+      addLog("🎭 DEMO MODE: Simulating successful attestation and mint...");
+      
+      // Demo: Simulate the remaining steps
+      setTimeout(() => {
+        addLog("✅ Mock attestation retrieved!");
+        setCurrentStep("minting");
+        addLog("🪙 Minting USDC on destination chain...");
+        
+        setTimeout(() => {
+          addLog("✅ Transfer completed successfully!");
+          addLog("🌱 Adding 50 carbon credits to your account...");
+          
+          // Add mock carbon credits to user's account
+          const walletAddress = wallets?.phantomAddress || wallets?.metamaskAddress;
+          if (walletAddress) {
+            const mockCarbonCredit = {
+              projectId: "amazon-rainforest-demo",
+              projectName: "Amazon Rainforest Conservation (Demo)",
+              quantity: 50,
+              purchaseDate: new Date().toISOString(),
+              pricePerCredit: 15.50,
+              txHash: signature
+            };
+            
+            // Store in localStorage
+            const storageKey = `carbon-credits-${walletAddress}`;
+            const existingCredits = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            existingCredits.push(mockCarbonCredit);
+            localStorage.setItem(storageKey, JSON.stringify(existingCredits));
+            
+            addLog("🎉 SUCCESS: 50 carbon credits added to your account!");
+            addLog(`💚 Total CO₂ offset: ~50 tons equivalent`);
+            
+            // Trigger a custom event to update the carbon credits component
+            window.dispatchEvent(new CustomEvent('carbon-credits-updated', {
+              detail: { walletAddress, newCredit: mockCarbonCredit }
+            }));
+          }
+          
+          setCurrentStep("completed");
+        }, 2000);
+      }, 3000);
       
       return signature;
     } catch (err) {
