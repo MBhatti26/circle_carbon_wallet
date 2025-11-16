@@ -313,19 +313,12 @@ export function useCrossChainTransfer(wallets?: WalletConnections) {
   };
 
   const getBalance = async (chainId: SupportedChainId) => {
-    // For Arc Testnet, always use the specific address that has USDC
-    if (chainId === SupportedChainId.ARC_TESTNET) {
-      const arcWalletWithUSDC = '0x3e87719908519654d54059c77e87a71d0684b36d';
-      console.log(`🎯 DEBUG: Using hardcoded Arc Testnet address with USDC: ${arcWalletWithUSDC}`);
-      return getConnectedEVMBalance(chainId, arcWalletWithUSDC);
-    }
-    
     // For Solana, use connected Phantom address if available
     if (isSolanaChain(chainId) && wallets?.phantomAddress) {
       return getConnectedSolanaBalance(chainId, wallets.phantomAddress);
     }
     
-    // For other EVM chains, use connected MetaMask address if available
+    // For EVM chains (including Arc Testnet), use connected MetaMask address if available
     if (!isSolanaChain(chainId) && wallets?.metamaskAddress) {
       return getConnectedEVMBalance(chainId, wallets.metamaskAddress);
     }

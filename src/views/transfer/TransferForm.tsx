@@ -449,6 +449,40 @@ export const TransferForm = () => {
             <span className="font-semibold">❌ Error: </span>{error}
           </div>
         )}
+        {/* USDC Setup Guide */}
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-4 mb-4">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-lg">💰</span>
+            <span className="font-semibold text-blue-800">Need Test USDC?</span>
+          </div>
+          <div className="text-sm text-blue-700 space-y-2">
+            <div>
+              <strong>For Ethereum/Base Sepolia:</strong>
+              <div className="ml-4 mt-1">
+                • Get testnet ETH from <a href="https://sepoliafaucet.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Sepolia Faucet</a>
+                <br />
+                • Get test USDC from <a href="https://faucet.circle.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Circle Faucet</a>
+              </div>
+            </div>
+            <div>
+              <strong>For Solana Devnet:</strong>
+              <div className="ml-4 mt-1">
+                • Get SOL from <a href="https://faucet.solana.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Solana Faucet</a>
+                <br />
+                • Use our <span className="font-mono bg-gray-100 px-1 rounded">mint-devnet-usdc.js</span> script for test USDC
+              </div>
+            </div>
+            <div>
+              <strong>For Arc Testnet:</strong>
+              <div className="ml-4 mt-1">
+                • Get testnet USDC from <a href="https://faucet.arc.xyz" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Arc Faucet</a>
+                <br />
+                • USDC is the native currency on Arc - used for gas fees too!
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Demo Notice */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
           <div className="flex items-center gap-2 mb-2">
